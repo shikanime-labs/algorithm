@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
-      - uses: shikanime-studio/setup-nix-action@v1
+      - uses: shikanime-labs/setup-nix-action@v1
       - name: Format (direct treefmt command)
         run: |
           nix develop --accept-flake-config --no-pure-eval .#algorithm-cc --command treefmt --tree-root=. --walk=git || true
