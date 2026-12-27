@@ -1,11 +1,43 @@
 {
+  description = "Algorithms sketchbook";
+
   inputs = {
-    devenv.url = "github:cachix/devenv";
-    devlib.url = "github:shikanime-labs/devlib";
-    flake-parts.url = "github:hercules-ci/flake-parts";
-    git-hooks.url = "github:cachix/git-hooks.nix";
+    devenv = {
+      inputs = {
+        flake-parts.follows = "flake-parts";
+        git-hooks.follows = "git-hooks";
+        nixpkgs.follows = "nixpkgs";
+      };
+      url = "github:cachix/devenv";
+    };
+
+    devlib = {
+      inputs = {
+        devenv.follows = "devenv";
+        flake-parts.follows = "flake-parts";
+        git-hooks.follows = "git-hooks";
+        nixpkgs.follows = "nixpkgs";
+        treefmt-nix.follows = "treefmt-nix";
+      };
+      url = "github:shikanime-labs/devlib";
+    };
+
+    flake-parts = {
+      inputs.nixpkgs-lib.follows = "nixpkgs";
+      url = "github:hercules-ci/flake-parts";
+    };
+
+    git-hooks = {
+      inputs.nixpkgs.follows = "nixpkgs";
+      url = "github:cachix/git-hooks.nix";
+    };
+
     nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
-    treefmt-nix.url = "github:numtide/treefmt-nix";
+
+    treefmt-nix = {
+      inputs.nixpkgs.follows = "nixpkgs";
+      url = "github:numtide/treefmt-nix";
+    };
   };
 
   nixConfig = {
@@ -13,11 +45,13 @@
       "https://cachix.cachix.org"
       "https://devenv.cachix.org"
       "https://shikanime.cachix.org"
+      "https://shikanime-studio.cachix.org"
     ];
     extra-trusted-public-keys = [
       "cachix.cachix.org-1:eWNHQldwUO7G2VkjpnjDbWwy4KQ/HNxht7H4SSoMckM="
       "devenv.cachix.org-1:w1cLUi8dv3hnoSPGAuibQv+f9TZLr6cv/Hm9XgU50cw="
       "shikanime.cachix.org-1:OrpjVTH6RzYf2R97IqcTWdLRejF6+XbpFNNZJxKG8Ts="
+      "shikanime-studio.cachix.org-1:KxV6aDFU81wzoR9u6pF1uq0dQbUuKbodOSP8/EJHXO0="
     ];
   };
 
@@ -37,6 +71,7 @@
         git-hooks.flakeModule
         treefmt-nix.flakeModule
       ];
+
       perSystem =
         {
           lib,
@@ -48,7 +83,6 @@
             modules = [
               devlib.devenvModules.nix
               devlib.devenvModules.shell
-              devlib.devenvModules.shikanime
               {
                 treefmt.config.settings.formatter."dyff-json".excludes = [
                   "algorithm-javascript/package-lock.json"
@@ -153,6 +187,7 @@
             };
           };
         };
+
       systems = [
         "x86_64-linux"
         "aarch64-linux"

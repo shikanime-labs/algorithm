@@ -38,3 +38,12 @@ jobs:
           - algorithm-javascript
           - algorithm-ocaml
           - algorithm-python
+  check:
+    if: always()
+    needs:
+      - test
+    permissions: {}
+    runs-on: ubuntu-latest
+    steps:
+      - if: needs.test.result != 'success'
+        run: exit 1
