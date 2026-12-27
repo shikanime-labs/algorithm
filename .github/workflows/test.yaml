@@ -7,43 +7,25 @@ name: Test
   push:
     branches:
       - main
+permissions:
+  contents: read
 jobs:
-  test:
+  nix:
     permissions:
       contents: read
-    runs-on: ubuntu-latest
-    steps:
-      - id: createGithubAppToken
-        uses: actions/create-github-app-token@v2
-        with:
-          app-id: ${{ vars.OPERATOR_APP_ID }}
-          private-key: ${{ secrets.OPERATOR_PRIVATE_KEY }}
-          permission-contents: read
-      - uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-          token: ${{ steps.createGithubAppToken.outputs.token }}
-      - uses: shikanime-labs/setup-nix-action@v1
-        with:
-          github-token: ${{ steps.createGithubAppToken.outputs.token }}
-      - run:
-          nix develop --accept-flake-config --no-pure-eval .#${{ matrix.package
-          }} --command devenv test
-    strategy:
-      fail-fast: false
-      matrix:
-        package:
-          - algorithm-cc
-          - algorithm-elixir
-          - algorithm-javascript
-          - algorithm-ocaml
-          - algorithm-python
+      packages: write
+    secrets:
+      CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
+      OPERATOR_PRIVATE_KEY: ${{ secrets.OPERATOR_PRIVATE_KEY }}
+    uses: $/.github/workflows/nix.yaml
+    with:
+      cachix-name: shikanime-studio
   check:
     if: always()
     needs:
-      - test
+      - nix
     permissions: {}
     runs-on: ubuntu-latest
     steps:
-      - if: needs.test.result != 'success'
+      - if: needs.nix.result != 'success'
         run: exit 1

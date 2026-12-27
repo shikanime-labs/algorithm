@@ -79,6 +79,18 @@
           ...
         }:
         {
+          checks = lib.genAttrs [
+            "algorithm-cc"
+            "algorithm-elixir"
+            "algorithm-javascript"
+            "algorithm-ocaml"
+            "algorithm-python"
+          ] (name: pkgs.callPackage (./. + "/${name}/package.nix") { });
+
+          # The hooks belong to the shells below; none is named "default", which
+          # is the one this check reads.
+          pre-commit.check.enable = false;
+
           devenv = {
             modules = [
               devlib.devenvModules.nix
@@ -116,17 +128,6 @@
             ];
             shells = {
               algorithm-cc = {
-                enterTest = ''
-                  cd algorithm-cc
-                  ${lib.getExe pkgs.cmake} \
-                    --preset unknown-unknown-gnu \
-                    -B out/build/unknown-unknown-gnu
-                  ${lib.getExe pkgs.cmake} \
-                    --build out/build/unknown-unknown-gnu
-                  ${pkgs.cmake}/bin/ctest \
-                    --preset unknown-unknown-gnu \
-                    --test-dir out/build/unknown-unknown-gnu
-                '';
                 gitignore.templates = [
                   "tt:c"
                   "tt:c++"
@@ -149,40 +150,22 @@
                 imports = [
                   devlib.devenvModules.elixir
                 ];
-                enterTest = ''
-                  cd algorithm-elixir
-                  ${pkgs.elixir}/bin/mix deps.get
-                  ${pkgs.elixir}/bin/mix test
-                '';
               };
               algorithm-javascript = {
                 imports = [
                   devlib.devenvModules.javascript
                 ];
-                enterTest = ''
-                  cd algorithm-javascript
-                  ${pkgs.nodejs}/bin/npm ci
-                  ${pkgs.nodejs}/bin/npm run test
-                '';
               };
               algorithm-ocaml = {
                 imports = [
                   devlib.devenvModules.ocaml
                 ];
-                enterTest = ''
-                  cd algorithm-ocaml
-                  ${lib.getExe pkgs.dune_3} runtest
-                '';
               };
               algorithm-python = {
                 imports = [
                   devlib.devenvModules.python
                 ];
                 languages.python.directory = "algorithm-python";
-                enterTest = ''
-                  cd algorithm-python
-                  ${lib.getExe pkgs.uv} run pytest
-                '';
               };
             };
           };
