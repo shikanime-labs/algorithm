@@ -79,13 +79,13 @@
           ...
         }:
         {
-          checks = lib.genAttrs [
-            "algorithm-cc"
-            "algorithm-elixir"
-            "algorithm-javascript"
-            "algorithm-ocaml"
-            "algorithm-python"
-          ] (name: pkgs.callPackage (./. + "/${name}/package.nix") { });
+          checks = {
+            algorithm-cc = pkgs.callPackage ./algorithm-cc/package.nix { };
+            algorithm-elixir = pkgs.callPackage ./algorithm-elixir/package.nix { };
+            algorithm-javascript = pkgs.callPackage ./algorithm-javascript/package.nix { };
+            algorithm-ocaml = pkgs.callPackage ./algorithm-ocaml/package.nix { };
+            algorithm-python = pkgs.callPackage ./algorithm-python/package.nix { };
+          };
 
           # The hooks belong to the shells below; none is named "default", which
           # is the one this check reads.
